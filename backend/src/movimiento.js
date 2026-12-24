@@ -83,9 +83,68 @@ function calcularTotales(movimientos) {
 }
 
 // ==========================================
+// REGISTRAR MOVIMIENTO FINANCIERO
+// ==========================================
+
+function registrarMovimiento(movimientos, nuevoMovimiento) {
+
+    // Validar el arreglo de movimientos
+    if (!Array.isArray(movimientos)) {
+        throw new TypeError(
+            "Los movimientos deben proporcionarse en un arreglo."
+        );
+    }
+
+    // Validar el nuevo movimiento
+    if (
+        nuevoMovimiento === null ||
+        typeof nuevoMovimiento !== "object" ||
+        Array.isArray(nuevoMovimiento)
+    ) {
+        throw new TypeError(
+            "El nuevo movimiento debe ser un objeto."
+        );
+    }
+
+    // Validar el identificador
+    if (
+        !Number.isSafeInteger(nuevoMovimiento.id) ||
+        nuevoMovimiento.id <= 0
+    ) {
+        throw new RangeError(
+            "El ID debe ser un entero positivo y seguro."
+        );
+    }
+
+    // Crear una copia del movimiento
+    const movimiento = { ...nuevoMovimiento };
+
+    // Validar los totales antes de modificar el arreglo
+    calcularTotales([...movimientos, movimiento]);
+
+    // Comprobar si el identificador ya existe
+    const existeMovimiento = movimientos.some(
+        actual => actual.id === movimiento.id
+    );
+
+    if (existeMovimiento) {
+        throw new RangeError(
+            "Ya existe un movimiento con ese ID."
+        );
+    }
+
+    // Registrar el movimiento
+    movimientos.push(movimiento);
+
+    // Retornar una copia del movimiento registrado
+    return { ...movimiento };
+}
+
+// ==========================================
 // EXPORTACIÓN DE FUNCIONES
 // ==========================================
 
 module.exports = {
-    calcularTotales
+    calcularTotales,
+    registrarMovimiento
 };

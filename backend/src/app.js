@@ -12,7 +12,8 @@ const {
 
 // Importar funciones de movimientos
 const {
-    calcularTotales
+    calcularTotales,
+    registrarMovimiento
 } = require("./movimiento");
 
 // ==========================================
@@ -83,20 +84,53 @@ console.log(`Usuario: ${usuario}`);
 
 try {
 
-    // Calcular y desestructurar los totales
+    // ==========================================
+    // REGISTRO DE UN NUEVO MOVIMIENTO
+    // ==========================================
+
+    const nuevoMovimiento = {
+        id: 6,
+        descripcion: "Recarga telefónica",
+        tipo: "gasto",
+        categoria: "Telefonía",
+        importe: 1000,
+        fecha: "2026-12-20"
+    };
+
+    const movimientoRegistrado = registrarMovimiento(
+        movimientos,
+        nuevoMovimiento
+    );
+
+    // Mostrar confirmación del registro
+    console.log("================================");
+    console.log("MOVIMIENTO REGISTRADO");
+    console.log("================================");
+
+    console.log(`ID: ${movimientoRegistrado.id}`);
+    console.log(`Descripción: ${movimientoRegistrado.descripcion}`);
+    console.log(`Tipo: ${movimientoRegistrado.tipo}`);
+    console.log(`Categoría: ${movimientoRegistrado.categoria}`);
+    console.log(`Importe: ${formatearDinero(movimientoRegistrado.importe)}`);
+    console.log(`Fecha: ${movimientoRegistrado.fecha}`);
+
+    // ==========================================
+    // CÁLCULO DE TOTALES
+    // ==========================================
+
     const {
         totalIngresos: ingresos,
         totalGastos: gastos,
         totalAhorros: ahorros
     } = calcularTotales(movimientos);
 
-    // Calcular el saldo total
+    // Calcular saldo total
     const saldoTotal = calcularSaldoTotal(
         ingresos,
         gastos
     );
 
-    // Calcular el saldo disponible
+    // Calcular saldo disponible
     const saldoDisponible = calcularSaldoDisponible(
         saldoTotal,
         ahorros
@@ -108,6 +142,10 @@ try {
     // ==========================================
     // RESUMEN FINANCIERO
     // ==========================================
+
+    console.log("================================");
+    console.log("RESUMEN FINANCIERO");
+    console.log("================================");
 
     console.log(`Movimientos registrados: ${movimientos.length}`);
     console.log(`Ingresos: ${formatearDinero(ingresos)}`);
@@ -151,11 +189,11 @@ try {
         console.error("================================");
         console.error("ERROR DE VALIDACIÓN");
         console.error("================================");
+
         console.error(`Tipo: ${error.name}`);
         console.error(`Mensaje: ${error.message}`);
         console.error("Verifica los datos introducidos.");
 
-        // Indicar que ocurrió un error
         process.exitCode = 1;
 
     } else {
