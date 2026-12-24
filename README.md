@@ -2,8 +2,10 @@
 
 ### Dale un propósito a tu dinero.
 
-![Estado](https://img.shields.io/badge/Estado-En_planificación-blue?style=for-the-badge)
-![Versión](https://img.shields.io/badge/Versión-0.1.0-orange?style=for-the-badge)
+![Estado](https://img.shields.io/badge/Estado-En_desarrollo-orange?style=for-the-badge)
+![Versión](https://img.shields.io/badge/Versión-0.2.0-blue?style=for-the-badge)
+![Pruebas](https://img.shields.io/badge/Pruebas-16_aprobadas-brightgreen?style=for-the-badge)
+![Node.js](https://img.shields.io/badge/Node.js-26.15.0-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
 
 ## Descripción
 
@@ -86,11 +88,14 @@ API REST (Node.js + Express)
 Base de datos (MySQL)
 ```
 
-## Estructura prevista del proyecto
+## Estructura del proyecto
 
 ```text
 FinTrack/
 ├── backend/
+│   └── src/
+│       ├── app.js
+│       └── finanzas.js
 ├── database/
 ├── docs/
 │   ├── historias-usuario.md
@@ -98,9 +103,22 @@ FinTrack/
 │   └── requisitos.md
 ├── frontend/
 ├── tests/
+│   └── finanzas.test.js
 ├── .gitignore
 └── README.md
 ```
+
+### Responsabilidad de los archivos
+
+| Archivo | Descripción |
+|---|---|
+| app.js | Ejecución principal y manejo de excepciones. |
+| finanzas.js | Lógica financiera, cálculos y validaciones. |
+| finanzas.test.js | Pruebas automatizadas del módulo financiero. |
+| .gitignore | Exclusión de archivos innecesarios y configuraciones privadas. |
+
+Las carpetas frontend y database están reservadas para
+las próximas etapas de desarrollo.
 
 ## Documentación técnica
 
@@ -110,31 +128,158 @@ FinTrack/
 
 ## Estado del proyecto
 
-El proyecto se encuentra en la fase de análisis,
-planificación y documentación técnica.
+Actualmente FinTrack se encuentra en fase de desarrollo
+de su lógica financiera mediante JavaScript y Node.js.
 
-La implementación de las funcionalidades está pendiente.
+La versión 0.2.0 permite ejecutar cálculos financieros
+desde la terminal utilizando datos de demostración.
+
+### Funcionalidades implementadas
+
+- [x] Cálculo del saldo total.
+- [x] Cálculo del saldo disponible.
+- [x] Formato monetario en balboas.
+- [x] Análisis del estado financiero.
+- [x] Validación de importes monetarios.
+- [x] Validación de enteros seguros.
+- [x] Manejo de excepciones.
+- [x] Modularización del código.
+- [x] Pruebas automatizadas del módulo financiero.
+
+### Funcionalidades pendientes
+
+- [ ] Registro individual de movimientos.
+- [ ] Gestión de categorías.
+- [ ] Persistencia de información.
+- [ ] Base de datos MySQL.
+- [ ] API REST.
+- [ ] Autenticación de usuarios.
+- [ ] Interfaz gráfica con React.
+- [ ] Administración de presupuestos.
+- [ ] Panel de indicadores financieros.
+- [ ] Despliegue de la aplicación.
+
+La aplicación todavía utiliza datos de demostración
+y no almacena información financiera real.
 
 ## Hoja de ruta
 
 - [x] Identificación del problema.
-- [x] Preparación del entorno inicial.
-- [x] Creación del repositorio local.
+- [x] Preparación del entorno de desarrollo.
+- [x] Creación del repositorio.
 - [x] Documentación inicial de requisitos.
-- [x] Documentación inicial de historias de usuario.
-- [x] Documentación inicial de reglas de negocio.
+- [x] Historias de usuario iniciales.
+- [x] Reglas de negocio iniciales.
+- [x] Implementación inicial de la lógica financiera.
+- [x] Modularización del código.
+- [x] Programación defensiva.
+- [x] Manejo de excepciones.
+- [x] Pruebas automatizadas iniciales.
+- [ ] Gestión de movimientos mediante arreglos y objetos.
 - [ ] Diseño de la base de datos.
-- [ ] Desarrollo de la lógica financiera.
 - [ ] Desarrollo de la API REST.
+- [ ] Implementación de autenticación.
 - [ ] Desarrollo de la interfaz gráfica.
 - [ ] Integración del sistema.
-- [ ] Pruebas de software.
+- [ ] Pruebas integrales.
 - [ ] Despliegue de la aplicación.
 
 ## Instalación y ejecución
 
-Las instrucciones de instalación y ejecución se
-incorporarán conforme avance la implementación del sistema.
+### Requisitos previos
+
+- Git.
+- Node.js (versión probada: 26.15.0).
+
+La versión actual utiliza módulos integrados de Node.js
+y no requiere instalar dependencias externas.
+
+### 1. Clonar el repositorio
+
+```bash
+git clone https://github.com/alexisacosta-dev/FinTrack.git
+```
+
+### 2. Acceder al directorio
+
+```bash
+cd FinTrack
+```
+
+### 3. Ejecutar la aplicación
+
+```bash
+node backend/src/app.js
+```
+
+### Resultado esperado
+
+```text
+================================
+           FINTRACK
+================================
+Usuario: Alexis Acosta
+Ingresos: B/. 200.00
+Gastos: B/. 75.00
+Ahorros: B/. 50.00
+Saldo total: B/. 125.00
+Saldo disponible: B/. 75.00
+================================
+ANÁLISIS FINANCIERO
+================================
+Estado: Saldo positivo
+Tienes dinero disponible.
+================================
+Procesamiento finalizado.
+================================
+```
+
+## Pruebas automatizadas
+
+El proyecto utiliza las herramientas nativas de Node.js
+para ejecutar pruebas y comprobar los resultados.
+
+- node:test
+- node:assert/strict
+
+### Ejecutar las pruebas
+
+```bash
+node --test tests/finanzas.test.js
+```
+
+### Últimos resultados verificados
+
+| Indicador | Resultado |
+|---|---:|
+| Pruebas ejecutadas | 16 |
+| Pruebas aprobadas | 16 |
+| Pruebas fallidas | 0 |
+| Pruebas omitidas | 0 |
+| Tasa de aprobación | 100% |
+
+La tasa de aprobación corresponde a las pruebas
+implementadas y no representa la cobertura total del código.
+
+## Buenas prácticas aplicadas
+
+- Separación de responsabilidades.
+- Modularización mediante CommonJS.
+- Reutilización de funciones.
+- Principio DRY.
+- Programación defensiva.
+- Manejo de excepciones.
+- Representación monetaria mediante centavos enteros.
+- Pruebas automatizadas.
+- Control de versiones mediante Git.
+- Documentación técnica en Markdown.
+
+## Historial de versiones
+
+| Versión | Descripción |
+|---|---|
+| 0.1.0 | Planificación y documentación inicial. |
+| 0.2.0 | Lógica financiera inicial, validaciones y pruebas automatizadas. |
 
 ## Autor
 
@@ -145,7 +290,7 @@ de Software.
 
 Universidad Tecnológica de Panamá.
 
-- País: Panamá.
+- País: Panamá
 - GitHub: [alexisacosta-dev](https://github.com/alexisacosta-dev)
 
 ---
