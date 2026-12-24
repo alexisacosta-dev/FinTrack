@@ -1,9 +1,8 @@
-// ========================================
+// ==========================================
 // FINTRACK - APLICACIÓN PRINCIPAL
-// ========================================
+// ==========================================
 
 // Importar funciones financieras
-
 const {
     calcularSaldoTotal,
     calcularSaldoDisponible,
@@ -11,71 +10,127 @@ const {
     analizarSaldo
 } = require("./finanzas");
 
-// Información del usuario
+// Importar funciones de movimientos
+const {
+    calcularTotales
+} = require("./movimiento");
 
-const nombreUsuario = "Alexis Acosta";
+// ==========================================
+// INFORMACIÓN DEL USUARIO
+// ==========================================
 
-// Importes expresados en centavos
+const usuario = "Alexis Acosta";
 
-const ingresos = 20000;
-const gastos = 7500;
-const ahorros = 5000;
+// ==========================================
+// MOVIMIENTOS FINANCIEROS DE DEMOSTRACIÓN
+// ==========================================
 
-// Encabezado
+const movimientos = [
+    {
+        id: 1,
+        descripcion: "Salario quincenal",
+        tipo: "ingreso",
+        categoria: "Salario",
+        importe: 20000,
+        fecha: "2026-12-15"
+    },
+    {
+        id: 2,
+        descripcion: "Supermercado",
+        tipo: "gasto",
+        categoria: "Alimentación",
+        importe: 3500,
+        fecha: "2026-12-16"
+    },
+    {
+        id: 3,
+        descripcion: "Autobús",
+        tipo: "gasto",
+        categoria: "Transporte",
+        importe: 1500,
+        fecha: "2026-12-17"
+    },
+    {
+        id: 4,
+        descripcion: "Restaurante",
+        tipo: "gasto",
+        categoria: "Alimentación",
+        importe: 2500,
+        fecha: "2026-12-18"
+    },
+    {
+        id: 5,
+        descripcion: "Fondo de emergencia",
+        tipo: "ahorro",
+        categoria: "Emergencias",
+        importe: 5000,
+        fecha: "2026-12-19"
+    }
+];
+
+// ==========================================
+// PRESENTACIÓN DEL SISTEMA
+// ==========================================
 
 console.log("================================");
-console.log("           FINTRACK");
+console.log("            FINTRACK");
 console.log("================================");
+console.log(`Usuario: ${usuario}`);
 
-console.log("Usuario:", nombreUsuario);
-
-// ========================================
-// PROCESAMIENTO Y MANEJO DE ERRORES
-// ========================================
+// ==========================================
+// PROCESAMIENTO FINANCIERO
+// ==========================================
 
 try {
 
-    // Calcular saldos
+    // Calcular y desestructurar los totales
+    const {
+        totalIngresos: ingresos,
+        totalGastos: gastos,
+        totalAhorros: ahorros
+    } = calcularTotales(movimientos);
 
+    // Calcular el saldo total
     const saldoTotal = calcularSaldoTotal(
         ingresos,
         gastos
     );
 
+    // Calcular el saldo disponible
     const saldoDisponible = calcularSaldoDisponible(
         saldoTotal,
         ahorros
     );
 
+    // Analizar el estado financiero
     const estado = analizarSaldo(saldoDisponible);
 
-    // Mostrar resultados
+    // ==========================================
+    // RESUMEN FINANCIERO
+    // ==========================================
 
-    console.log("Ingresos:", formatearDinero(ingresos));
-    console.log("Gastos:", formatearDinero(gastos));
-    console.log("Ahorros:", formatearDinero(ahorros));
+    console.log(`Movimientos registrados: ${movimientos.length}`);
+    console.log(`Ingresos: ${formatearDinero(ingresos)}`);
+    console.log(`Gastos: ${formatearDinero(gastos)}`);
+    console.log(`Ahorros: ${formatearDinero(ahorros)}`);
+    console.log(`Saldo total: ${formatearDinero(saldoTotal)}`);
+    console.log(`Saldo disponible: ${formatearDinero(saldoDisponible)}`);
 
-    console.log(
-        "Saldo total:",
-        formatearDinero(saldoTotal)
-    );
-
-    console.log(
-        "Saldo disponible:",
-        formatearDinero(saldoDisponible)
-    );
+    // ==========================================
+    // ANÁLISIS FINANCIERO
+    // ==========================================
 
     console.log("================================");
     console.log("ANÁLISIS FINANCIERO");
     console.log("================================");
 
-    console.log("Estado:", estado);
+    console.log(`Estado: ${estado}`);
 
-    if (estado === "Saldo positivo") {
+    if (saldoDisponible > 0) {
 
         console.log("Tienes dinero disponible.");
 
-    } else if (estado === "Saldo agotado") {
+    } else if (saldoDisponible === 0) {
 
         console.log("No tienes dinero disponible sin asignar.");
 
@@ -85,19 +140,22 @@ try {
 
     }
 
+    // ==========================================
+    // MANEJO DE EXCEPCIONES
+    // ==========================================
+
 } catch (error) {
 
-    // Gestionar errores de validación previstos
-
-    if (error instanceof TypeError ||
-        error instanceof RangeError) {
+    if (error instanceof TypeError || error instanceof RangeError) {
 
         console.error("================================");
         console.error("ERROR DE VALIDACIÓN");
-        console.error("Tipo:", error.name);
-        console.error("Mensaje:", error.message);
+        console.error("================================");
+        console.error(`Tipo: ${error.name}`);
+        console.error(`Mensaje: ${error.message}`);
         console.error("Verifica los datos introducidos.");
 
+        // Indicar que ocurrió un error
         process.exitCode = 1;
 
     } else {
@@ -106,6 +164,10 @@ try {
         throw error;
 
     }
+
+    // ==========================================
+    // FINALIZACIÓN DEL PROCESAMIENTO
+    // ==========================================
 
 } finally {
 
