@@ -2,27 +2,97 @@
 // FINTRACK - MÓDULO FINANCIERO
 // ========================================
 
-// Calcular el saldo total
+// VALIDACIONES
+
+function validarCentavos(valor) {
+
+    if (typeof valor !== "number") {
+        throw new TypeError(
+            "El valor debe ser numérico."
+        );
+    }
+
+    if (!Number.isSafeInteger(valor)) {
+        throw new RangeError(
+            "El valor debe ser un entero seguro en centavos."
+        );
+    }
+}
+
+function validarTotal(valor) {
+
+    validarCentavos(valor);
+
+    if (valor < 0) {
+        throw new RangeError(
+            "El total no puede ser negativo."
+        );
+    }
+}
+
+function validarImporte(valor) {
+
+    validarCentavos(valor);
+
+    if (valor <= 0) {
+        throw new RangeError(
+            "El importe debe ser mayor que cero."
+        );
+    }
+}
+
+// ========================================
+// CÁLCULOS FINANCIEROS
+// ========================================
 
 function calcularSaldoTotal(ingresos, gastos) {
-    return ingresos - gastos;
-}
 
-// Calcular el saldo disponible
+    validarTotal(ingresos);
+    validarTotal(gastos);
+
+    const resultado = ingresos - gastos;
+
+    validarCentavos(resultado);
+
+    return resultado;
+}
 
 function calcularSaldoDisponible(saldoTotal, ahorros) {
-    return saldoTotal - ahorros;
+
+    validarCentavos(saldoTotal);
+    validarTotal(ahorros);
+
+    const resultado = saldoTotal - ahorros;
+
+    validarCentavos(resultado);
+
+    return resultado;
 }
 
-// Formatear cantidades monetarias
+// ========================================
+// FORMATO MONETARIO
+// ========================================
 
 function formatearDinero(centavos) {
-    return "B/. " + (centavos / 100).toFixed(2);
+
+    validarCentavos(centavos);
+
+    const signo = centavos < 0 ? "-" : "";
+    const cantidad = Math.abs(centavos);
+
+    const unidades = Math.floor(cantidad / 100);
+    const decimales = String(cantidad % 100).padStart(2, "0");
+
+    return `B/. ${signo}${unidades}.${decimales}`;
 }
 
-// Analizar el estado financiero
+// ========================================
+// ANÁLISIS FINANCIERO
+// ========================================
 
 function analizarSaldo(saldoDisponible) {
+
+    validarCentavos(saldoDisponible);
 
     if (saldoDisponible > 0) {
         return "Saldo positivo";
@@ -35,9 +105,14 @@ function analizarSaldo(saldoDisponible) {
     }
 }
 
-// Exportar las funciones
+// ========================================
+// EXPORTACIÓN DE FUNCIONES
+// ========================================
 
 module.exports = {
+    validarCentavos,
+    validarTotal,
+    validarImporte,
     calcularSaldoTotal,
     calcularSaldoDisponible,
     formatearDinero,
