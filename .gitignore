@@ -1,0 +1,31 @@
+# Dependencias de Node.js
+node_modules/
+
+# Variables de entorno y credenciales
+.env
+.env.*
+!.env.example
+
+# Archivos de registro
+logs/
+*.log
+
+# Archivos generados durante la compilación
+dist/
+build/
+
+# Resultados de pruebas
+coverage/
+
+# Configuraciones locales del editor
+.vscode/
+.idea/
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Archivos temporales
+*.tmp
+*.tempk
