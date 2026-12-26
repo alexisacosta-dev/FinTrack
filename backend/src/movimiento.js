@@ -7,12 +7,155 @@ const {
 } = require("./finanzas");
 
 // ==========================================
+// CONSTANTES
+// ==========================================
+
+const TIPOS_PERMITIDOS = [
+    "ingreso",
+    "gasto",
+    "ahorro"
+];
+
+// ==========================================
+// VALIDAR TEXTOS OBLIGATORIOS
+// ==========================================
+
+function validarTexto(valor, campo) {
+
+    // Comprobar el tipo de dato
+    if (typeof valor !== "string") {
+        throw new TypeError(
+            `El campo ${campo} debe ser un texto.`
+        );
+    }
+
+    // Eliminar espacios innecesarios
+    const textoLimpio = valor.trim();
+
+    // Rechazar textos vacíos
+    if (textoLimpio === "") {
+        throw new RangeError(
+            `El campo ${campo} no puede estar vacío.`
+        );
+    }
+
+    return textoLimpio;
+}
+
+// ==========================================
+// VALIDAR FECHA
+// ==========================================
+
+function validarFecha(fecha) {
+
+    // Comprobar el tipo de dato
+    if (typeof fecha !== "string") {
+        throw new TypeError(
+            "La fecha debe ser un texto."
+        );
+    }
+
+    // Comprobar el formato AAAA-MM-DD
+    const formatoFecha = /^\d{4}-\d{2}-\d{2}$/;
+
+    if (!formatoFecha.test(fecha)) {
+        throw new RangeError(
+            "La fecha debe tener el formato AAAA-MM-DD."
+        );
+    }
+
+    // Convertir la fecha a tiempo universal
+    const fechaConvertida = new Date(
+        `${fecha}T00:00:00.000Z`
+    );
+
+    // Comprobar que la fecha exista
+    if (
+        Number.isNaN(fechaConvertida.getTime()) ||
+        fechaConvertida.toISOString().slice(0, 10) !== fecha
+    ) {
+        throw new RangeError(
+            "La fecha introducida no existe."
+        );
+    }
+
+    return fecha;
+}
+
+// ==========================================
+// VALIDAR MOVIMIENTO FINANCIERO
+// ==========================================
+
+function validarMovimiento(movimiento) {
+
+    // Validar la estructura del objeto
+    if (
+        movimiento === null ||
+        typeof movimiento !== "object" ||
+        Array.isArray(movimiento)
+    ) {
+        throw new TypeError(
+            "El movimiento debe ser un objeto."
+        );
+    }
+
+    // Validar el identificador
+    if (
+        !Number.isSafeInteger(movimiento.id) ||
+        movimiento.id <= 0
+    ) {
+        throw new RangeError(
+            "El ID debe ser un entero positivo y seguro."
+        );
+    }
+
+    // Validar la descripción
+    const descripcion = validarTexto(
+        movimiento.descripcion,
+        "descripción"
+    );
+
+    // Validar la categoría
+    const categoria = validarTexto(
+        movimiento.categoria,
+        "categoría"
+    );
+
+    // Validar el tipo de movimiento
+    const tipo = validarTexto(
+        movimiento.tipo,
+        "tipo"
+    );
+
+    if (!TIPOS_PERMITIDOS.includes(tipo)) {
+        throw new RangeError(
+            "Tipo de movimiento no válido."
+        );
+    }
+
+    // Validar el importe
+    validarImporte(movimiento.importe);
+
+    // Validar la fecha
+    const fecha = validarFecha(movimiento.fecha);
+
+    // Retornar el movimiento normalizado
+    return {
+        id: movimiento.id,
+        descripcion,
+        tipo,
+        categoria,
+        importe: movimiento.importe,
+        fecha
+    };
+}
+
+// ==========================================
 // CALCULAR TOTALES FINANCIEROS
 // ==========================================
 
 function calcularTotales(movimientos) {
 
-    // Validar que se reciba un arreglo
     if (!Array.isArray(movimientos)) {
         throw new TypeError(
             "Los movimientos deben proporcionarse en un arreglo."
@@ -27,7 +170,7 @@ function calcularTotales(movimientos) {
     // Recorrer los movimientos
     for (const movimiento of movimientos) {
 
-        // Validar la estructura básica
+        // Validar estructura básica
         if (
             movimiento === null ||
             typeof movimiento !== "object" ||
@@ -41,7 +184,7 @@ function calcularTotales(movimientos) {
         // Validar el importe monetario
         validarImporte(movimiento.importe);
 
-        // Clasificar y acumular movimientos
+        // Clasificar y acumular importes
         if (movimiento.tipo === "ingreso") {
 
             totalIngresos += movimiento.importe;
@@ -62,7 +205,7 @@ function calcularTotales(movimientos) {
 
         }
 
-        // Comprobar la precisión de los acumuladores
+        // Comprobar la precisión monetaria
         if (
             !Number.isSafeInteger(totalIngresos) ||
             !Number.isSafeInteger(totalGastos) ||
@@ -74,7 +217,6 @@ function calcularTotales(movimientos) {
         }
     }
 
-    // Retornar los resultados
     return {
         totalIngresos,
         totalGastos,
@@ -88,41 +230,20 @@ function calcularTotales(movimientos) {
 
 function registrarMovimiento(movimientos, nuevoMovimiento) {
 
-    // Validar el arreglo de movimientos
+    // Validar la colección
     if (!Array.isArray(movimientos)) {
         throw new TypeError(
             "Los movimientos deben proporcionarse en un arreglo."
         );
     }
 
-    // Validar el nuevo movimiento
-    if (
-        nuevoMovimiento === null ||
-        typeof nuevoMovimiento !== "object" ||
-        Array.isArray(nuevoMovimiento)
-    ) {
-        throw new TypeError(
-            "El nuevo movimiento debe ser un objeto."
-        );
-    }
+    // Validar y normalizar el nuevo movimiento
+    const movimiento = validarMovimiento(nuevoMovimiento);
 
-    // Validar el identificador
-    if (
-        !Number.isSafeInteger(nuevoMovimiento.id) ||
-        nuevoMovimiento.id <= 0
-    ) {
-        throw new RangeError(
-            "El ID debe ser un entero positivo y seguro."
-        );
-    }
-
-    // Crear una copia del movimiento
-    const movimiento = { ...nuevoMovimiento };
-
-    // Validar los totales antes de modificar el arreglo
+    // Comprobar que los totales sean seguros
     calcularTotales([...movimientos, movimiento]);
 
-    // Comprobar si el identificador ya existe
+    // Comprobar identificadores duplicados
     const existeMovimiento = movimientos.some(
         actual => actual.id === movimiento.id
     );
@@ -136,7 +257,7 @@ function registrarMovimiento(movimientos, nuevoMovimiento) {
     // Registrar el movimiento
     movimientos.push(movimiento);
 
-    // Retornar una copia del movimiento registrado
+    // Retornar una copia del registro
     return { ...movimiento };
 }
 
@@ -145,6 +266,9 @@ function registrarMovimiento(movimientos, nuevoMovimiento) {
 // ==========================================
 
 module.exports = {
+    validarTexto,
+    validarFecha,
+    validarMovimiento,
     calcularTotales,
     registrarMovimiento
 };
