@@ -6,11 +6,13 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 
 // Importar funciones de movimientos
+
 const {
     validarTexto,
     validarFecha,
     validarMovimiento,
-    registrarMovimiento
+    registrarMovimiento,
+    buscarMovimientoPorId
 } = require("../backend/src/movimiento");
 
 // ==========================================
@@ -260,6 +262,155 @@ test("CM-12: Conservar el arreglo cuando falla un registro", () => {
     }, RangeError);
 
     // Comprobar que los datos permanezcan intactos
+    assert.deepStrictEqual(
+        movimientos,
+        estadoInicial
+    );
+
+});
+
+// ==========================================
+// CM-13: BUSCAR MOVIMIENTO EXISTENTE
+// ==========================================
+
+test("CM-13: Encontrar un movimiento existente", () => {
+
+    const movimientos = [
+        crearMovimientoValido(),
+        {
+            id: 4,
+            descripcion: "Restaurante",
+            tipo: "gasto",
+            categoria: "Alimentación",
+            importe: 2500,
+            fecha: "2026-12-18"
+        }
+    ];
+
+    const resultado = buscarMovimientoPorId(
+        movimientos,
+        4
+    );
+
+    assert.deepStrictEqual(resultado, {
+        id: 4,
+        descripcion: "Restaurante",
+        tipo: "gasto",
+        categoria: "Alimentación",
+        importe: 2500,
+        fecha: "2026-12-18"
+    });
+
+});
+
+// ==========================================
+// CM-14: BUSCAR MOVIMIENTO INEXISTENTE
+// ==========================================
+
+test("CM-14: Retornar null si el movimiento no existe", () => {
+
+    const movimientos = [
+        crearMovimientoValido()
+    ];
+
+    const resultado = buscarMovimientoPorId(
+        movimientos,
+        99
+    );
+
+    assert.strictEqual(resultado, null);
+
+});
+
+// ==========================================
+// CM-15: BUSCAR EN UN ARREGLO VACÍO
+// ==========================================
+
+test("CM-15: Buscar en un arreglo vacío", () => {
+
+    const movimientos = [];
+
+    const resultado = buscarMovimientoPorId(
+        movimientos,
+        1
+    );
+
+    assert.strictEqual(resultado, null);
+
+});
+
+// ==========================================
+// CM-16: RECHAZAR IDENTIFICADOR NEGATIVO
+// ==========================================
+
+test("CM-16: Rechazar una búsqueda con ID negativo", () => {
+
+    const movimientos = [
+        crearMovimientoValido()
+    ];
+
+    assert.throws(() => {
+
+        buscarMovimientoPorId(
+            movimientos,
+            -1
+        );
+
+    }, RangeError);
+
+});
+
+// ==========================================
+// CM-17: RECHAZAR IDENTIFICADOR DE TEXTO
+// ==========================================
+
+test("CM-17: Rechazar una búsqueda con ID de texto", () => {
+
+    const movimientos = [
+        crearMovimientoValido()
+    ];
+
+    assert.throws(() => {
+
+        buscarMovimientoPorId(
+            movimientos,
+            "1"
+        );
+
+    }, TypeError);
+
+});
+
+// ==========================================
+// CM-18: PROTEGER EL MOVIMIENTO ORIGINAL
+// ==========================================
+
+test("CM-18: Conservar el movimiento original al modificar la copia", () => {
+
+    const movimientos = [
+        crearMovimientoValido()
+    ];
+
+    // Guardar una copia independiente del estado inicial
+    const estadoInicial = structuredClone(movimientos);
+
+    // Buscar el movimiento
+    const resultado = buscarMovimientoPorId(
+        movimientos,
+        1
+    );
+
+    // Comprobar que existe
+    assert.notStrictEqual(resultado, null);
+
+    // Comprobar que son objetos independientes
+    assert.notStrictEqual(resultado, movimientos[0]);
+
+    // Modificar la copia obtenida
+    resultado.importe = 999999;
+    resultado.descripcion = "Descripción modificada";
+
+    // Verificar que el original permanezca intacto
     assert.deepStrictEqual(
         movimientos,
         estadoInicial
