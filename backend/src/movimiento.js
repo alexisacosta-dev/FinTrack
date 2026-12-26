@@ -262,6 +262,47 @@ function registrarMovimiento(movimientos, nuevoMovimiento) {
 }
 
 // ==========================================
+// BUSCAR MOVIMIENTO POR IDENTIFICADOR
+// ==========================================
+
+function buscarMovimientoPorId(movimientos, id) {
+
+    // Validar la colección
+    if (!Array.isArray(movimientos)) {
+        throw new TypeError(
+            "Los movimientos deben proporcionarse en un arreglo."
+        );
+    }
+
+    // Validar el tipo de dato del identificador
+    if (typeof id !== "number") {
+        throw new TypeError(
+            "El ID debe ser numérico."
+        );
+    }
+
+    // Validar el identificador
+    if (!Number.isSafeInteger(id) || id <= 0) {
+        throw new RangeError(
+            "El ID debe ser un entero positivo y seguro."
+        );
+    }
+
+    // Buscar el movimiento
+    const movimientoEncontrado = movimientos.find(
+        movimiento => movimiento.id === id
+    );
+
+    // Comprobar si existe
+    if (movimientoEncontrado === undefined) {
+        return null;
+    }
+
+    // Retornar una copia del movimiento encontrado
+    return { ...movimientoEncontrado };
+}
+
+// ==========================================
 // EXPORTACIÓN DE FUNCIONES
 // ==========================================
 
@@ -270,5 +311,6 @@ module.exports = {
     validarFecha,
     validarMovimiento,
     calcularTotales,
-    registrarMovimiento
-};
+    registrarMovimiento,
+    buscarMovimientoPorId
+}
